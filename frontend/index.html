@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WeatherIQ - Smart Weather Analytics Dashboard with charts, insights, and city comparison">
+  <title>WeatherIQ — Smart Weather Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Animated Background Orbs -->
+  <div class="bg-animation">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Sign In</h2>
+        <button id="auth-close-btn" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="auth-form">
+          <div id="auth-username-group" class="form-group hidden">
+            <label for="auth-username">Username</label>
+            <input type="text" id="auth-username" placeholder="Choose a username">
+          </div>
+          <div class="form-group">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" placeholder="your@email.com" required>
+          </div>
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+        <p class="auth-switch">
+          <span id="auth-switch-text">Don't have an account?</span>
+          <button id="auth-switch-btn" class="btn-link">Sign Up</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app-container">
+
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="navbar-brand">
+        <span class="logo-icon">🌦️</span>
+        <h1 class="logo-text">Weather<span class="text-gradient">IQ</span></h1>
+      </div>
+      <div class="search-container">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="city-search" placeholder="Search any city..." autocomplete="off">
+          <button id="locate-btn" class="btn-icon" title="Use My Location">📍</button>
+          <button id="search-btn" class="btn btn-primary btn-sm">Search</button>
+        </div>
+      </div>
+      <div class="navbar-actions">
+        <button id="compare-toggle" class="btn btn-outline btn-sm" title="Compare Cities">⚖️ Compare</button>
+        <div id="user-menu" class="user-menu">
+          <button id="auth-btn" class="btn btn-ghost btn-sm">👤 Sign In</button>
+          <div id="user-info" class="user-info hidden">
+            <span class="user-avatar">👤</span>
+            <span id="user-name" class="user-name"></span>
+            <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p>Analyzing weather data...</p>
+    </div>
+
+    <!-- Welcome State -->
+    <div id="welcome-state" class="welcome-state">
+      <div class="welcome-content glass-card">
+        <div class="welcome-icon">🌍</div>
+        <h2>Welcome to Weather<span class="text-gradient">IQ</span></h2>
+        <p>Search for a city to explore detailed weather analytics, interactive charts, and smart insights.</p>
+        <div class="welcome-features">
+          <div class="welcome-feature"><span>📊</span><p>Interactive Charts</p></div>
+          <div class="welcome-feature"><span>🧠</span><p>Smart Insights</p></div>
+          <div class="welcome-feature"><span>⚖️</span><p>City Comparison</p></div>
+          <div class="welcome-feature"><span>⭐</span><p>Save Favorites</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="error-state" class="error-state hidden">
+      <div class="error-content glass-card">
+        <span class="error-icon">⚠️</span>
+        <h3 id="error-title">Something went wrong</h3>
+        <p id="error-message">Please try again.</p>
+        <button id="error-retry-btn" class="btn btn-primary">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <main id="dashboard" class="dashboard hidden">
+
+      <!-- Current Weather Hero -->
+      <section id="current-weather" class="current-weather-section">
+        <div class="weather-hero glass-card">
+          <div class="weather-hero-left">
+            <div class="weather-location">
+              <h2 id="weather-city" class="city-name"></h2>
+              <p id="weather-date" class="weather-date"></p>
+            </div>
+            <div class="weather-temp-main">
+              <span id="weather-icon" class="weather-icon-large"></span>
+              <div>
+                <h1 id="weather-temp" class="temp-main"></h1>
+                <p id="weather-desc" class="weather-desc"></p>
+              </div>
+            </div>
+            <p id="weather-feels" class="feels-like"></p>
+          </div>
+          <div class="weather-hero-right">
+            <div class="weather-details-grid">
+              <div class="weather-detail"><span class="detail-icon">💧</span><div><p class="detail-value" id="weather-humidity"></p><p class="detail-label">Humidity</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">💨</span><div><p class="detail-value" id="weather-wind"></p><p class="detail-label">Wind</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">🌡️</span><div><p class="detail-value" id="weather-pressure"></p><p class="detail-label">Pressure</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">👁️</span><div><p class="detail-value" id="weather-visibility"></p><p class="detail-label">Visibility</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">🌅</span><div><p class="detail-value" id="weather-sunrise"></p><p class="detail-label">Sunrise</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">🌇</span><div><p class="detail-value" id="weather-sunset"></p><p class="detail-label">Sunset</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">🍃</span><div><p class="detail-value" id="weather-aqi"></p><p class="detail-label">Air Quality</p></div></div>
+              <div class="weather-detail"><span class="detail-icon">☁️</span><div><p class="detail-value" id="weather-clouds"></p><p class="detail-label">Cloud Cover</p></div></div>
+            </div>
+          </div>
+          <button id="favorite-btn" class="favorite-btn" title="Add to Favorites">☆</button>
+        </div>
+      </section>
+
+      <!-- 5-Day Forecast -->
+      <section id="forecast-section" class="forecast-section">
+        <h2 class="section-title">📅 5-Day Forecast</h2>
+        <div id="forecast-cards" class="forecast-cards"></div>
+      </section>
+
+      <!-- Charts -->
+      <section id="charts-section" class="charts-section">
+        <h2 class="section-title">📊 Weather Analytics</h2>
+        <div class="charts-grid">
+          <div class="chart-card glass-card"><h3>Temperature Trend</h3><canvas id="temp-chart"></canvas></div>
+          <div class="chart-card glass-card"><h3>Humidity & Pressure</h3><canvas id="humidity-chart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- Insights -->
+      <section id="insights-section" class="insights-section">
+        <h2 class="section-title">🧠 Smart Insights</h2>
+        <div id="insights-container" class="insights-grid"></div>
+      </section>
+
+      <!-- Comparison -->
+      <section id="comparison-section" class="comparison-section hidden">
+        <h2 class="section-title">⚖️ City Comparison</h2>
+        <div class="comparison-controls">
+          <div class="search-bar comparison-bar">
+            <input type="text" id="compare-city-input" placeholder="Add city to compare...">
+            <button id="compare-add-btn" class="btn btn-primary btn-sm">Add</button>
+          </div>
+          <div id="comparison-tags" class="comparison-tags"></div>
+        </div>
+        <div id="comparison-cards" class="comparison-cards"></div>
+        <div class="chart-card glass-card" id="comparison-chart-container" style="display:none">
+          <h3>Side-by-Side Comparison</h3>
+          <canvas id="comparison-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- User Section (favorites + history) -->
+      <section id="user-section" class="user-section hidden">
+        <div class="user-section-grid">
+          <div class="glass-card user-panel">
+            <h3>⭐ Favorite Cities</h3>
+            <div id="favorites-list" class="tag-list"><p class="text-muted">No favorites yet</p></div>
+          </div>
+          <div class="glass-card user-panel">
+            <h3>🕐 Recent Searches</h3>
+            <div id="history-list" class="tag-list"><p class="text-muted">No searches yet</p></div>
+            <button id="clear-history-btn" class="btn btn-ghost btn-sm" style="margin-top:8px;display:none">Clear History</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>WeatherIQ © 2026 — Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a></p>
+  </footer>
+
+  <!-- JS Modules -->
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/comparison.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
